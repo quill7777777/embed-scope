@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050814">
+<title>EmbedScope · 语义星图</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="layers" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+<symbol id="dice" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path stroke-width="3" d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 1v4M1 12h4M12 19v4M19 12h4"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5"/></symbol>
+<symbol id="stars" viewBox="0 0 24 24"><path d="M10 5Q9 13 2 14q7 1 8 8 1-7 8-8-7-1-8-9zM18 2v7M14.5 5.5h7M20 18v4M18 20h4"/></symbol>
+<symbol id="mouse" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></symbol>
+<symbol id="rotate" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="5" transform="rotate(-28 12 12)"/><circle cx="12" cy="12" r="2"/></symbol>
+<symbol id="pointer" viewBox="0 0 24 24"><path d="m4 4 16 7-7 2-2 7z"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path stroke-width="3" d="m5 12 5 5 9-10"/></symbol>
+<symbol id="network" viewBox="0 0 24 24"><circle cx="5" cy="17" r="3"/><circle cx="11" cy="5" r="3"/><circle cx="19" cy="16" r="3"/><path d="m6 14 4-6m3-1 4 6m-9 4h8"/></symbol>
+</defs></svg>
+<main id="sky" aria-label="三维文本星图">
+<canvas id="dust"></canvas>
+<canvas id="space" tabindex="0" aria-label="拖动旋转，滚轮缩放，也可用方向键和加减键操作"></canvas>
+<canvas id="labels"></canvas>
+<div id="tip" hidden></div>
+</main>
+<header>
+<div class="brand"><svg viewBox="0 0 44 44" aria-hidden="true"><defs><linearGradient id="logo" x2="1" y2="1"><stop stop-color="#9eeaff"/><stop offset=".52" stop-color="#a696ff"/><stop offset="1" stop-color="#8258ff"/></linearGradient></defs><g stroke="url(#logo)" stroke-width="2.2" transform="rotate(-35 22 22)"><circle cx="22" cy="22" r="13"/><ellipse cx="22" cy="22" rx="21" ry="6.9"/><circle cx="38" cy="17.6" r="2.5" fill="#babaff" stroke="none"/></g><path fill="#e2ddff" stroke="none" d="M22 14q0 8-8 8 8 0 8 8 0-8 8-8-8 0-8-8"/></svg>EmbedScope</div>
+<h1>语义星图</h1>
+<div class="spacer"></div>
+<span class="local"><i></i>本地运行</span>
+<button id="seed" title="调整随机种子"><svg><use href="#dice"/></svg><span>种子</span><b></b></button>
+<button id="guide" aria-label="使用说明"><svg><use href="#book"/></svg><span>使用说明</span></button>
+</header>
+<button id="mobileMenu" class="glass"><svg><use href="#layers"/></svg>筛选 <span></span></button>
+<section class="glass" id="panel">
+<h2><svg><use href="#layers"/></svg>语料分类<span id="count"></span></h2>
+<div id="filters"></div>
+<div class="settings">
+<label>分类聚合<input id="cluster" type="checkbox" role="switch" checked></label>
+<label>星点连线<input id="links" type="checkbox" role="switch" checked></label>
+<label>自动旋转<input id="spin" type="checkbox" role="switch"></label>
+</div>
+</section>
+<div id="tools">
+<div class="glass">
+<button id="bigger" aria-label="放大" title="放大"><svg><use href="#plus"/></svg></button>
+<button id="smaller" aria-label="缩小" title="缩小"><svg><use href="#minus"/></svg></button>
+</div>
+<button id="reset" class="glass" title="重置视角" aria-label="重置视角"><svg><use href="#target"/></svg></button>
+<button id="full" class="glass" title="全屏" aria-label="全屏"><svg><use href="#expand"/></svg></button>
+</div>
+<div id="axis"><canvas width="180" height="160"></canvas><span>PCA · 3D</span></div>
+<div class="dock">
+<form id="query" autocomplete="off">
+<svg><use href="#stars"/></svg>
+<input id="sentence" aria-label="输入中文文本" placeholder="输入一句中文，探索它在星图中的位置…" spellcheck="false">
+<button type="button" id="clear" aria-label="清空" hidden><svg><use href="#close"/></svg></button>
+<button type="submit" id="go">投射</button>
+</form>
+<div class="hint"><svg><use href="#rotate"/></svg>拖动旋转<svg><use href="#mouse"/></svg>滚轮缩放<svg><use href="#pointer"/></svg>点击星点查看详情</div>
+<div class="hint small">单指旋转　·　双指缩放　·　轻触星点查看详情</div>
+</div>
+<aside class="glass" id="detail" hidden>
+<div class="row"><span id="category"></span><span id="number"></span><button id="dismiss" aria-label="关闭详情"><svg><use href="#close"/></svg></button></div>
+<p id="original"></p>
+<h2><svg><use href="#network"/></svg>最近邻<span>余弦相似度</span></h2>
+<div id="neighbors"></div>
+</aside>
+<div id="notice" role="status" hidden></div>
+<dialog id="info">
+<button class="exit" aria-label="关闭说明"><svg><use href="#close"/></svg></button>
+<h2>探索语义星图</h2>
+<p>每颗彩色星点对应一条中文语料。拖动旋转，滚轮或双指缩放。选择星点或输入文字，即可查看当前分类中的 5 个最近邻。点选邻居可继续探索。</p>
+<h3>如何读图</h3>
+<p>星点连线展示各类别内部分较近的邻居。选中后，亮线标出实际检索结果。开启分类聚合会将各类星点分区并拉伸分布，关闭后显示等比例 PCA 投影。重置视角可回到初始位置。</p>
+<h3>本地计算的局限</h3>
+<p>字符 n-gram 经 TF-IDF 加权与哈希投影形成 4096 维向量。余弦值反映字面相似性，可能受哈希碰撞影响。这不是能理解上下文的语义模型。前三个主成分保留约 <b id="ratio"></b> 的方差，屏幕距离仅供参考。</p>
+<p>输入只在浏览器内处理。网址中的种子可复现投影，不含输入文本。</p>
+</dialog>
+<dialog id="seedBox">
+<button class="exit" aria-label="关闭设置"><svg><use href="#close"/></svg></button>
+<h2>星图种子</h2>
+<p>改变 PCA 初始方向和背景星尘。相同种子可复现初始布局，近邻排名保持不变。</p>
+<form id="setSeed"><input aria-label="星图种子" type="number" min="0" max="4294967295" required><button type="button" id="shuffle" title="随机生成" aria-label="随机生成"><svg><use href="#dice"/></svg></button><button class="primary">应用</button></form>
+</dialog>
+<script src="vendor/three.min.js"></script><script src="corpus.js"></script><script src="math.js"></script><script src="app.js"></script>
+</body></html>
